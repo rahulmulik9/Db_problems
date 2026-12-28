@@ -59,4 +59,11 @@ public class SlowQueryController {
      * To reproduce the problem again:
      * docker compose exec postgres psql -U postgres -d db_practice -c "drop index idx_employees_email;"
      */
+
+
+
+    @GetMapping("/page")
+    public EmployeeListResponse createSlowLastPageUsingOffset(@RequestParam("page") int page) {
+        return service.createSlowLastPageUsingOffset(page);
+    }
 }
