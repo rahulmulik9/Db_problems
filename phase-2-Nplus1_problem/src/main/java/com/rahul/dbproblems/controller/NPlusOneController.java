@@ -14,6 +14,9 @@ public class NPlusOneController {
 
     @GetMapping("/problem")
     public LoadingResponse problem(@RequestParam("departments") long departments) {
-        return service.problem(departments);
+        return service.createNPlusOneProblem(departments);
+        /*Reply of this query
+        * {"departments":100,"employees":10000,"queries":101,"timeMs":2278}
+        * */
     }
 }

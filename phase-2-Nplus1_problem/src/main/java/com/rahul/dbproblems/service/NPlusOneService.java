@@ -17,7 +17,7 @@ public class NPlusOneService {
     private final QueryCounter queryCounter;
 
     @Transactional(readOnly = true)   // session stays open
-    public LoadingResponse problem(long limit) {
+    public LoadingResponse createNPlusOneProblem(long limit) {
         queryCounter.reset();
         long start = System.currentTimeMillis();
 
