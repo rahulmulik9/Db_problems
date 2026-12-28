@@ -30,4 +30,20 @@ public class NPlusOneService {
         long timeMs = System.currentTimeMillis() - start;
         return new LoadingResponse(list.size(), employees, queryCounter.count(), timeMs);
     }
+
+
+    @Transactional(readOnly = true)
+    public LoadingResponse fixNPlusOneWithEntityGraph(long limit) {
+        queryCounter.reset();
+        long start = System.currentTimeMillis();
+
+        List<Department> list = repository.findWithEmployeesByIdLessThanEqualOrderById(limit);  // 1 query
+        int employees = 0;
+        for (Department d : list) {
+            employees += d.getEmployees().size();   // already loaded
+        }
+
+        long timeMs = System.currentTimeMillis() - start;
+        return new LoadingResponse(list.size(), employees, queryCounter.count(), timeMs);
+    }
 }
