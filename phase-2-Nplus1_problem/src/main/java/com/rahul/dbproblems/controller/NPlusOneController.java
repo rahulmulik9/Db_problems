@@ -31,4 +31,13 @@ public class NPlusOneController {
         * {"departments":100,"employees":10000,"queries":1,"timeMs":1962}
         * */
     }
+
+
+    //http://localhost:8080/n-plus-one/join-fetch?departments=100
+    @GetMapping("/join-fetch")
+    public LoadingResponse fixNPlusOneWithJoinFetch(@RequestParam("departments") long departments) {
+        return service.fixNPlusOneWithJoinFetch(departments);
+        /*Reply
+        * */
+    }
 }
