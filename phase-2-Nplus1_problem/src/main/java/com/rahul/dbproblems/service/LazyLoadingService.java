@@ -1,9 +1,14 @@
 package com.rahul.dbproblems.service;
 
 import com.rahul.dbproblems.entity.Department;
+import com.rahul.dbproblems.entity.Employee;
 import com.rahul.dbproblems.repository.DepartmentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import com.rahul.dbproblems.entity.Employee;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -23,4 +28,13 @@ public class LazyLoadingService {
     //Note : In the N+1 problem, @Transactional kept the session open, so it worked with extra queries.
     }
 
+
+    // @Transactional keeps the session open until the method ends
+    @Transactional(readOnly = true)
+    public List<String> fixLazyInitializationException() {
+        Department department = repository.findById(1L).orElseThrow();
+        return department.getEmployees().stream()   // loads while session is open
+                .map(Employee::getName)
+                .toList();
+    }
 }
