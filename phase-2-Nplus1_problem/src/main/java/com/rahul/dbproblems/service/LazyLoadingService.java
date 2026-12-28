@@ -15,5 +15,12 @@ public class LazyLoadingService {
     public int createLazyInitializationException() {
         Department department = repository.findById(1L).orElseThrow();
         return department.getEmployees().size();   // error here
+        /*findById(1L) opens a session, loads only the department, and closes it.
+        employees is LAZY, so it holds an empty placeholder (proxy collection).
+        getEmployees().size() tries to load them now.
+        There is no open session, so Hibernate throws LazyInitializationException*/
+
+    //Note : In the N+1 problem, @Transactional kept the session open, so it worked with extra queries.
     }
+
 }
