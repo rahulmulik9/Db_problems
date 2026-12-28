@@ -85,9 +85,6 @@ public class SlowQueryController {
      * URL: /employees/page?page=99999
      *PS D:\Personal\Code\Db_problems\document> docker compose exec postgres psql -U postgres -d db_practice -c "explain analyze select * from employees where id > 999990 order by id limit 10;"
      * explain analyze select * from employees order by id offset 999990 limit 10;
-     *
-     * Limit  (actual time=132.733..132.736 rows=10 loops=1)
-     *   ->  Index Scan using employees_pkey  (actual time=0.024..103.721 rows=1000000 loops=1)
      * Execution Time: 132.785 ms
      *
      * Why slow: reads 10,00,000 rows to return 10.
@@ -112,10 +109,6 @@ public class SlowQueryController {
      * URL: /employees/after?id=999990
      *
      * explain analyze select * from employees where id > 999990 order by id limit 10;
-     *
-     * Limit  (actual time=0.012..0.014 rows=10 loops=1)
-     *   ->  Index Scan using employees_pkey  (actual time=0.011..0.012 rows=10 loops=1)
-     *         Index Cond: (id > 999990)
      * Execution Time: 0.037 ms
      *
      * Why fast: jumps directly to the id, no rows skipped.
@@ -123,6 +116,23 @@ public class SlowQueryController {
      * Limitation: cannot jump directly to a page number.
      */
 
+
+    //Difference in both the method One is called by pageable to get last 10 and another is called by count
+    /*
+     * OFFSET vs KEYSET (same 10 employees)
+     *
+     * PROBLEM: /employees/page?page=99999
+     *   Controller: createSlowLastPageUsingOffset()
+     *   Repository:  List<Employee> findAllByOrderById(Pageable pageable);
+     *   offset 999990, reads 10,00,000 rows, 132.785 ms
+     *
+     * FIX: /employees/after?id=999990
+     *   Controller: fixSlowLastPageUsingKeyset()
+     *   Repository:  List<Employee> findTop10ByIdGreaterThanOrderById(Long id);
+     *   where id > 999990, reads 10 rows, 0.037 ms
+     *
+     * Change: don't skip rows, start after the last id.
+     */
 
     /*
      * WARM-UP: why is the first call slow?
