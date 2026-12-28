@@ -31,10 +31,8 @@ public class LazyLoadingService {
 
     // @Transactional keeps the session open until the method ends
     @Transactional(readOnly = true)
-    public List<String> fixLazyInitializationException() {
+    public int fixLazyInitializationException() {
         Department department = repository.findById(1L).orElseThrow();
-        return department.getEmployees().stream()   // loads while session is open
-                .map(Employee::getName)
-                .toList();
+        return department.getEmployees().size();   // loads while session is open
     }
 }

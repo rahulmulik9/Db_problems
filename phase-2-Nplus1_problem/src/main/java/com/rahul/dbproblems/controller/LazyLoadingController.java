@@ -25,7 +25,7 @@ public class LazyLoadingController {
 
     //http://localhost:8080/lazy/fix
     @GetMapping("/fix")
-    public List<String> fixLazyInitializationException() {
+    public int fixLazyInitializationException() {
         return service.fixLazyInitializationException();
     }
 }
