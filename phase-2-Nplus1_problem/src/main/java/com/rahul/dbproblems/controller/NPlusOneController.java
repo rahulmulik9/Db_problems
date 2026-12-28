@@ -38,6 +38,7 @@ public class NPlusOneController {
     public LoadingResponse fixNPlusOneWithJoinFetch(@RequestParam("departments") long departments) {
         return service.fixNPlusOneWithJoinFetch(departments);
         /*Reply
+        {"departments":100,"employees":10000,"queries":1,"timeMs":773}
         * */
     }
 }
