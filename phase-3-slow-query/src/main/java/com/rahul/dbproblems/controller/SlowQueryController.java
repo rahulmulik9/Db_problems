@@ -61,9 +61,20 @@ public class SlowQueryController {
      */
 
 
-
+    //http://localhost:8080/employees/page?page=0
+    //http://localhost:8080/employees/page?page=99999
     @GetMapping("/page")
     public EmployeeListResponse createSlowLastPageUsingOffset(@RequestParam("page") int page) {
         return service.createSlowLastPageUsingOffset(page);
+        /*response
+         *First time  = {"names":["Employee 1","Employee 2","Employee 3"...,"Employee 10"],"queries":1,"timeMs":446}
+         *Second time  =  {"names":["Employee 1","Employee 2","Employee 3"...,"Employee 10"],"queries":1,"timeMs":32}
+         *Third time  =  {"names":["Employee 1","Employee 2","Employee 3"...,"Employee 10"],"queries":1,"timeMs":22} */
+
+        /*response
+         *First time  ={"names":["Employee 999991","Employee 999992"..."Employee 1000000"],"queries":1,"timeMs":447}
+         *Second time  = {"names":["Employee 999991","Employee 999992"..."Employee 1000000"],"queries":1,"timeMs":144}
+         *Third time  = {"names":["Employee 999991","Employee 999992"..."Employee 1000000"],"queries":1,"timeMs":124}*/
+
     }
 }
