@@ -21,4 +21,8 @@ public class QueryCounter {
     public long count() {
         return statistics.getPrepareStatementCount();
     }
+
+    public long loadedEntities() {
+        return statistics.getEntityLoadCount();
+    }
 }
