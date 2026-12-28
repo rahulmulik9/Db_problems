@@ -61,6 +61,10 @@ public class SlowQueryController {
      */
 
 
+
+
+
+
     //http://localhost:8080/employees/page?page=0
     //http://localhost:8080/employees/page?page=99999
     @GetMapping("/page")
@@ -75,6 +79,14 @@ public class SlowQueryController {
          *First time  ={"names":["Employee 999991","Employee 999992"..."Employee 1000000"],"queries":1,"timeMs":447}
          *Second time  = {"names":["Employee 999991","Employee 999992"..."Employee 1000000"],"queries":1,"timeMs":144}
          *Third time  = {"names":["Employee 999991","Employee 999992"..."Employee 1000000"],"queries":1,"timeMs":124}*/
-
     }
+    /*
+     * PROBLEM: Slow last page (OFFSET)
+     * URL: /employees/page?page=99999
+     *
+     * explain analyze select * from employees order by id offset 999990 limit 10;
+     *
+     * Why slow: reads 10,00,000 rows to return 10.
+     * The index is used, but OFFSET still walks through all earlier rows.
+     */
 }
