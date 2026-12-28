@@ -71,22 +71,73 @@ public class SlowQueryController {
     public EmployeeListResponse createSlowLastPageUsingOffset(@RequestParam("page") int page) {
         return service.createSlowLastPageUsingOffset(page);
         /*response
-         *First time  = {"names":["Employee 1","Employee 2","Employee 3"...,"Employee 10"],"queries":1,"timeMs":446}
+         *First time  = {"names":["Employee 1","Employee 2","Employee 3"...,"Employee 10"],"queries":1,"timeMs":446}  warmup call
          *Second time  =  {"names":["Employee 1","Employee 2","Employee 3"...,"Employee 10"],"queries":1,"timeMs":32}
          *Third time  =  {"names":["Employee 1","Employee 2","Employee 3"...,"Employee 10"],"queries":1,"timeMs":22} */
 
         /*response
-         *First time  ={"names":["Employee 999991","Employee 999992"..."Employee 1000000"],"queries":1,"timeMs":447}
+         *First time  ={"names":["Employee 999991","Employee 999992"..."Employee 1000000"],"queries":1,"timeMs":447}   warmup call
          *Second time  = {"names":["Employee 999991","Employee 999992"..."Employee 1000000"],"queries":1,"timeMs":144}
          *Third time  = {"names":["Employee 999991","Employee 999992"..."Employee 1000000"],"queries":1,"timeMs":124}*/
     }
     /*
      * PROBLEM: Slow last page (OFFSET)
      * URL: /employees/page?page=99999
-     *
+     *PS D:\Personal\Code\Db_problems\document> docker compose exec postgres psql -U postgres -d db_practice -c "explain analyze select * from employees where id > 999990 order by id limit 10;"
      * explain analyze select * from employees order by id offset 999990 limit 10;
+     *
+     * Limit  (actual time=132.733..132.736 rows=10 loops=1)
+     *   ->  Index Scan using employees_pkey  (actual time=0.024..103.721 rows=1000000 loops=1)
+     * Execution Time: 132.785 ms
      *
      * Why slow: reads 10,00,000 rows to return 10.
      * The index is used, but OFFSET still walks through all earlier rows.
      */
+
+
+
+
+
+    //http://localhost:8080/employees/after?id=999990
+    @GetMapping("/after")
+    public EmployeeListResponse fixSlowLastPageUsingKeyset(@RequestParam("id") long id) {
+        return service.fixSlowLastPageUsingKeyset(id);
+        /*response
+         *First time  ={"names":["Employee 999991","Employee 999992"..."Employee 1000000"],"queries":1,"timeMs":447}   warmup call
+         *Second time  = {"names":["Employee 999991","Employee 999992"..."Employee 1000000"],"queries":1,"timeMs":22}
+         *Third time  = {"names":["Employee 999991","Employee 999992"..."Employee 1000000"],"queries":1,"timeMs":19}*/
+    }
+    /*
+     * FIX: Keyset pagination
+     * URL: /employees/after?id=999990
+     *
+     * explain analyze select * from employees where id > 999990 order by id limit 10;
+     *
+     * Limit  (actual time=0.012..0.014 rows=10 loops=1)
+     *   ->  Index Scan using employees_pkey  (actual time=0.011..0.012 rows=10 loops=1)
+     *         Index Cond: (id > 999990)
+     * Execution Time: 0.037 ms
+     *
+     * Why fast: jumps directly to the id, no rows skipped.
+     * API time: 19 ms (OFFSET was 124 ms)
+     * Limitation: cannot jump directly to a page number.
+     */
+
+
+    /*
+     * WARM-UP: why is the first call slow?
+     *
+     * First call:  ~447 ms (OFFSET and keyset both)
+     * Later calls: OFFSET 124-144 ms, keyset 19-22 ms
+     *
+     * The first call also does one-time work:
+     * - Java loads classes and starts optimising the code
+     * - Spring and Hibernate prepare things on first use
+     * - A database connection may run the query for the first time
+     * - PostgreSQL may read data from disk, later from memory
+     *
+     * Rule: ignore the first call, compare the 2nd or 3rd.
+     */
+
+
 }

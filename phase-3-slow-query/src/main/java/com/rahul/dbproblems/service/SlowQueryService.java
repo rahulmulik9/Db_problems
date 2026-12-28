@@ -39,4 +39,17 @@ public class SlowQueryService {
         List<String> names = list.stream().map(Employee::getName).toList();
         return new EmployeeListResponse(names, queryCounter.count(), timeMs);
     }
+
+
+    public EmployeeListResponse fixSlowLastPageUsingKeyset(long lastId) {
+        queryCounter.reset();
+        long start = System.currentTimeMillis();
+
+        // keyset: jump directly to the id, no rows skipped
+        List<Employee> list = repository.findTop10ByIdGreaterThanOrderById(lastId);
+
+        long timeMs = System.currentTimeMillis() - start;
+        List<String> names = list.stream().map(Employee::getName).toList();
+        return new EmployeeListResponse(names, queryCounter.count(), timeMs);
+    }
 }

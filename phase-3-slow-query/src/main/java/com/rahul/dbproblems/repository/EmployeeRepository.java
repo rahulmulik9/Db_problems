@@ -10,4 +10,6 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     List<Employee> findByEmail(String email);
 
     List<Employee> findAllByOrderById(Pageable pageable);
+
+    List<Employee> findTop10ByIdGreaterThanOrderById(Long id);
 }
